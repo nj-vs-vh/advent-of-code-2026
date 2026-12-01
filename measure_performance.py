@@ -139,20 +139,27 @@ if __name__ == "__main__":
         except Exception as e:
             print(f"Error measuring day {day}, ignoring: {e!r}")
 
-    # calculating "scores"
+    if len(days_perf) == 0:
+        print("No performance data collected.")
+        exit(1)
+
     both_part_measurements = [p1 + p2 for _, (p1, p2) in days_perf]
-    log_mean_both_parts = [math.log(bp.mean) for bp in both_part_measurements]
-    center_logtime = float(np.mean(log_mean_both_parts))
-    min_logtime = min(log_mean_both_parts)
-    max_logtime = max(log_mean_both_parts)
-    scores = [
-        (
-            (center_logtime - logtime) / (center_logtime - min_logtime)
-            if logtime < center_logtime
-            else -(logtime - center_logtime) / (max_logtime - center_logtime)
-        )
-        for logtime in log_mean_both_parts
-    ]
+    if len(days_perf) > 1:
+        # calculating "scores"
+        log_mean_both_parts = [math.log(bp.mean) for bp in both_part_measurements]
+        center_logtime = float(np.mean(log_mean_both_parts))
+        min_logtime = min(log_mean_both_parts)
+        max_logtime = max(log_mean_both_parts)
+        scores = [
+            (
+                (center_logtime - logtime) / (center_logtime - min_logtime)
+                if logtime < center_logtime
+                else -(logtime - center_logtime) / (max_logtime - center_logtime)
+            )
+            for logtime in log_mean_both_parts
+        ]
+    else:
+        scores = [0]
 
     # results formatting
     readme_file = Path(__file__).parent / "README.md"
