@@ -4,16 +4,13 @@ import copy
 import inspect
 import itertools
 import math
-from collections.abc import Callable, Generator, Iterable
+from collections.abc import Callable, Generator, Hashable, Iterable
 from dataclasses import dataclass
-from typing import Generic, TypeVar, cast, overload
-
-T = TypeVar("T")
-T2 = TypeVar("T2")
+from typing import TypeVar, cast, overload
 
 
 @dataclass
-class Map2D(Generic[T]):
+class Map2D[T]:
     content: list[list[T]]
 
     def __post_init__(self) -> None:
@@ -38,14 +35,10 @@ class Map2D(Generic[T]):
             self.content[i][j] = updater(self.content[i][j])
 
     @classmethod
-    def parse[T](
-        cls, inp: str, char_parser: Callable[[str], T] | None = None
-    ) -> "Map2D[T]":
+    def parse[T_](cls, inp: str, char_parser: Callable[[str], T_] | None = None) -> Map2D[T_]:
         content = [
             [
-                (
-                    char_parser(char) if char_parser else cast(T, char)
-                )  # NOTE: default to no validation here
+                (char_parser(char) if char_parser else cast(T_, char))  # NOTE: default to no validation here
                 for char in line
             ]
             for line in inp.splitlines()
@@ -54,24 +47,21 @@ class Map2D(Generic[T]):
         return Map2D(content)
 
     @classmethod
-    def filled[T](cls, width: int, height: int, element: T) -> "Map2D[T]":
-        return Map2D(
-            [[copy.deepcopy(element) for _ in range(width)] for _ in range(height)]
-        )
+    def filled[T_](cls, width: int, height: int, element: T_) -> Map2D[T_]:
+        return Map2D([[copy.deepcopy(element) for _ in range(width)] for _ in range(height)])
 
     @classmethod
-    def filled_like[T](cls, other: "Map2D", element: T) -> "Map2D[T]":
+    def filled_like[T_](cls, other: Map2D, element: T_) -> Map2D[T_]:
         return cls.filled(width=other.width, height=other.height, element=element)
 
-    def iter_cells(self) -> Generator[tuple[int, int, T], None, None]:
+    def iter_cells(self) -> Generator[tuple[int, int, T]]:
         for i, row in enumerate(self.content):
             for j, cell in enumerate(row):
                 yield i, j, cell
 
     def format(
         self,
-        formatter: Callable[[T], str]
-        | Callable[[T, tuple[int, int]], str] = lambda t: (
+        formatter: Callable[[T], str] | Callable[[T, tuple[int, int]], str] = lambda t: (
             str(t) if t is not None else " "
         ),
         cell_width: int | None = None,
@@ -84,10 +74,7 @@ class Map2D(Generic[T]):
                 return formatter(el, pos)  # type: ignore
 
         # formatting
-        str_map = [
-            [formatter_wrap(cell, (i, j)) for j, cell in enumerate(row)]
-            for i, row in enumerate(self.content)
-        ]
+        str_map = [[formatter_wrap(cell, (i, j)) for j, cell in enumerate(row)] for i, row in enumerate(self.content)]
         # aligning all cells
         target_len = cell_width or max(max(len(s) for s in row) for row in str_map)
         str_map = [[s.center(target_len, " ") for s in row] for row in str_map]
@@ -113,26 +100,22 @@ class Map2D(Generic[T]):
         lines: list[str] = ["".join(top_bound_chars)]
         for i_row, row in enumerate(str_map):
             lines.append("".join(["│"] + row + ["│"]))
-            if (
-                i_row != len(str_map) - 1
-                and rulers_each
-                and (i_row + 1) % rulers_each == 0
-            ):
+            if i_row != len(str_map) - 1 and rulers_each and (i_row + 1) % rulers_each == 0:
                 lines.append("".join(horiz_ruler_chars))
         lines.append("".join(bot_bound_chars))
         return "\n".join(lines)
 
-    def transform[T2](self, transformer: Callable[[T], T2]) -> "Map2D[T2]":
+    def transform[T2](self, transformer: Callable[[T], T2]) -> Map2D[T2]:
         return Map2D(content=[[transformer(el) for el in row] for row in self.content])
 
-    def first_where(self, predicate: Callable[[T], bool]) -> "IntVec2D":
+    def first_where(self, predicate: Callable[[T], bool]) -> IntVec2D:
         for i, j, el in self.iter_cells():
             if predicate(el):
                 return IntVec2D(i, j)
         raise ValueError("Not found")
 
 
-def manhattan_steps_cw(i: int, j: int) -> Generator[tuple[int, int], None, None]:
+def manhattan_steps_cw(i: int, j: int) -> Generator[tuple[int, int]]:
     for di, dj in (
         (-1, 0),
         (0, 1),
@@ -148,18 +131,18 @@ class IntVec2D(tuple[int, int]):
     def __new__(cls, x: int, y: int):
         return tuple.__new__(cls, (x, y))
 
-    def __add__(self, other: "IntVec2D") -> "IntVec2D":  # type: ignore
+    def __add__(self, other: IntVec2D) -> IntVec2D:  # type: ignore
         return IntVec2D(self[0] + other[0], self[1] + other[1])
 
     @overload  # type: ignore
-    def __mul__(self, other: "IntVec2D") -> int:
+    def __mul__(self, other: IntVec2D) -> int:
         pass
 
     @overload
-    def __mul__(self, other: int) -> "IntVec2D":
+    def __mul__(self, other: int) -> IntVec2D:
         pass
 
-    def __mul__(self, other: "IntVec2D | int"):
+    def __mul__(self, other: IntVec2D | int):
         if isinstance(other, IntVec2D):
             return self[0] * other[0] + self[1] * other[1]
         return IntVec2D(self[0] * other, self[1] * other)
@@ -169,19 +152,19 @@ class IntVec2D(tuple[int, int]):
             return IntVec2D(self[0] * other, self[1] * other)
         return NotImplemented
 
-    def __sub__(self, other: "IntVec2D") -> "IntVec2D":
+    def __sub__(self, other: IntVec2D) -> IntVec2D:
         return IntVec2D(self[0] - other[0], self[1] - other[1])
 
-    def __neg__(self) -> "IntVec2D":
+    def __neg__(self) -> IntVec2D:
         return IntVec2D(-self[0], -self[1])
 
     def __abs__(self) -> float:
         return math.hypot(*self)
 
-    def rotate_90_ccw(self) -> "IntVec2D":
+    def rotate_90_ccw(self) -> IntVec2D:
         return IntVec2D(-self[1], self[0])
 
-    def rotate_ccw(self, angle: int) -> "IntVec2D":
+    def rotate_ccw(self, angle: int) -> IntVec2D:
         """Angle is in units of pi/2 = 90 degrees"""
         match angle:
             case 0:
@@ -206,12 +189,12 @@ StateT = TypeVar("StateT", bound=collections.abc.Hashable)
 
 
 @dataclass
-class PathfindingNode(Generic[StateT]):
+class PathfindingNode[StateT: Hashable]:
     distance: int
     state: StateT
 
 
-class DijkstraPriorityQueue(Generic[StateT]):
+class DijkstraPriorityQueue[StateT: Hashable]:
     """Simple list-based priority queue"""
 
     def __init__(self, initial_state: StateT, backtrack: bool = False) -> None:
@@ -249,7 +232,7 @@ class DijkstraPriorityQueue(Generic[StateT]):
                 self.lead_to[candidate.state] = {self.current.state}
             self.queue.append(candidate)
 
-    def backtracking_steps(self, *from_: StateT) -> Generator[set[StateT], None, None]:
+    def backtracking_steps(self, *from_: StateT) -> Generator[set[StateT]]:
         states: set[StateT] = set(from_)
         while states:
             yield states
@@ -259,18 +242,14 @@ class DijkstraPriorityQueue(Generic[StateT]):
             states = new_states
 
 
-def manhattan_neighborhood(
-    r: int, center: tuple[int, int]
-) -> Generator[tuple[IntVec2D, int], None, None]:
+def manhattan_neighborhood(r: int, center: tuple[int, int]) -> Generator[tuple[IntVec2D, int]]:
     for di in range(-r, r + 1):
         width = r - abs(di)
         for dj in range(-width, width + 1):
             yield IntVec2D(center[0] + di, center[1] + dj), abs(di) + abs(dj)
 
 
-def sliding_window(
-    iterable: Iterable[T], n: int
-) -> Generator[tuple[T, ...], None, None]:
+def sliding_window[T](iterable: Iterable[T], n: int) -> Generator[tuple[T, ...]]:
     "Collect data into overlapping fixed-length chunks or blocks."
     # sliding_window('ABCDEFG', 4) → ABCD BCDE CDEF DEFG
     iterator = iter(iterable)

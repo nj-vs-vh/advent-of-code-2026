@@ -1,6 +1,8 @@
-[tool.black]
-line-length = 100
-target-version = ['py311']
-include = '\.pyi?$'
+[tool.ruff]
+line-length = 120
+target-version = "py314"
 
+[tool.ruff.lint]
+extend-select = ["I"]     # check and fix imports
+ignore = ["E202", "E251", "N999"]
 
