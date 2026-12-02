@@ -198,12 +198,11 @@ class DijkstraPriorityQueue[StateT: Hashable]:
     """Simple list-based priority queue"""
 
     def __init__(self, initial_state: StateT, backtrack: bool = False) -> None:
-        self.queue: list[PathfindingNode[StateT]] = []
-        self.queue.append(PathfindingNode(distance=0, state=initial_state))
+        self.current = PathfindingNode(distance=0, state=initial_state)
+        self.queue = [self.current]
         self.visited: set[StateT] = set()
         self._backtrack = backtrack
         self.lead_to: dict[StateT, set[StateT]] = {}
-        self.current = PathfindingNode(distance=0, state=initial_state)
 
     def empty(self) -> bool:
         return not self.queue
