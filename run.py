@@ -3,7 +3,6 @@ import importlib
 import time
 import traceback
 from pathlib import Path
-from typing import Optional
 
 
 def run_day(
@@ -11,7 +10,7 @@ def run_day(
     input_file: str,
     parts_to_run: list[int],
     debug: bool,
-) -> tuple[Optional[float], Optional[float]]:
+) -> tuple[float | None, float | None]:
     day_package_name = f"day{day:0>2}"
     day_package_path = Path(__file__).parent / day_package_name
     if not day_package_path.exists():
@@ -29,7 +28,7 @@ def run_day(
             solution.part_1(input_, debug)
             runtime_1 = 1000 * (time.time() - t_start)
             print(f"Done in {runtime_1:.4f} msec")
-        except Exception:
+        except Exception:  # noqa: BLE001
             print("Error running pt. 1")
             traceback.print_exc()
     if 2 in parts_to_run:
@@ -39,7 +38,7 @@ def run_day(
             solution.part_2(input_, debug)
             runtime_2 = 1000 * (time.time() - t_start)
             print(f"Done in {runtime_2:.4f} msec")
-        except Exception:
+        except Exception:  # noqa: BLE001
             print("Error running pt. 2")
             traceback.print_exc()
     return runtime_1, runtime_2

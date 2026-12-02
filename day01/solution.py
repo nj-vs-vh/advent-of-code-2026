@@ -1,7 +1,7 @@
-from collections import Counter
 import heapq
-from math import prod
 import operator
+from collections import Counter
+from math import prod
 
 
 def _counter(inp: str) -> Counter:

@@ -3,6 +3,7 @@ import math
 import os
 import random
 import re
+import sys
 import time
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from dataclasses import dataclass
@@ -15,9 +16,12 @@ from run import run_day
 
 @contextmanager
 def suppress_output():
-    with open(os.devnull, "w") as fnull:
-        with redirect_stderr(fnull) as err, redirect_stdout(fnull) as out:
-            yield (err, out)
+    with (
+        open(os.devnull, "w") as fnull,
+        redirect_stderr(fnull) as err,
+        redirect_stdout(fnull) as out,
+    ):
+        yield (err, out)
 
 
 @dataclass
@@ -136,12 +140,12 @@ if __name__ == "__main__":
                     ),
                 )
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"Error measuring day {day}, ignoring: {e!r}")
 
     if len(days_perf) == 0:
         print("No performance data collected.")
-        exit(1)
+        sys.exit(1)
 
     both_part_measurements = [p1 + p2 for _, (p1, p2) in days_perf]
     if len(days_perf) > 1:

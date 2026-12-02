@@ -4,9 +4,9 @@ import copy
 import inspect
 import itertools
 import math
-from collections.abc import Generator
+from collections.abc import Callable, Generator, Iterable
 from dataclasses import dataclass
-from typing import Callable, Generic, Iterable, TypeVar, cast, overload
+from typing import Generic, TypeVar, cast, overload
 
 T = TypeVar("T")
 T2 = TypeVar("T2")
@@ -219,7 +219,7 @@ class DijkstraPriorityQueue(Generic[StateT]):
         self.queue.append(PathfindingNode(distance=0, state=initial_state))
         self.visited: set[StateT] = set()
         self._backtrack = backtrack
-        self.lead_to: dict[StateT, set[StateT]] = dict()
+        self.lead_to: dict[StateT, set[StateT]] = {}
         self.current = PathfindingNode(distance=0, state=initial_state)
 
     def empty(self) -> bool:
@@ -241,9 +241,8 @@ class DijkstraPriorityQueue(Generic[StateT]):
                     node.distance = candidate.distance
                     if self._backtrack:
                         self.lead_to[candidate.state] = {self.current.state}
-                elif candidate.distance == node.distance:
-                    if self._backtrack:
-                        self.lead_to[candidate.state].add(self.current.state)
+                elif candidate.distance == node.distance and self._backtrack:
+                    self.lead_to[candidate.state].add(self.current.state)
                 break
         else:
             if self._backtrack:
