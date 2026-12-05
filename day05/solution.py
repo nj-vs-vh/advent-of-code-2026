@@ -1,6 +1,6 @@
-from dataclasses import dataclass
-from collections.abc import Callable
 import sys
+from collections.abc import Callable
+from dataclasses import dataclass
 
 sys.setrecursionlimit(10000)
 
