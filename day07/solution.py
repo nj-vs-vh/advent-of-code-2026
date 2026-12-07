@@ -177,13 +177,14 @@ class Constraint:
         )
 
 
-def part_2(inp: str, debug: bool):
+def compute_pseudoinverse(inp: str, debug: bool):
     constraints: list[Constraint] = []
     for name, exprs in parse_problem(inp).items():
         for expr in exprs:
             constraints.append(Constraint.from_expr(name, expr))
 
-    pprint.pprint(constraints)
+    if debug:
+        pprint.pprint(constraints)
 
     terms = sorted(set(itertools.chain.from_iterable(c.coeffs for c in constraints)))
 
@@ -198,6 +199,11 @@ def part_2(inp: str, debug: bool):
         b[2 * i + 1] = -c.free[1]
 
     A_plus = np.linalg.pinv(A)
+    return terms, A, A_plus, b
+
+
+def part_2(inp: str, debug: bool):
+    terms, _, A_plus, b = compute_pseudoinverse(inp, debug)
     x = A_plus @ b
     i = terms.index("X")
     print(round(x[2 * i]), round(x[2 * i + 1]))
