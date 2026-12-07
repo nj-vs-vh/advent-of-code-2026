@@ -3,7 +3,6 @@ import collections.abc
 import copy
 import inspect
 import itertools
-import math
 from collections.abc import Callable, Generator, Hashable, Iterable
 from dataclasses import dataclass
 from typing import TypeVar, cast, overload
@@ -125,46 +124,41 @@ def manhattan_steps_cw(i: int, j: int) -> Generator[tuple[int, int]]:
         yield i + di, j + dj
 
 
-class IntVec2D(tuple[int, int]):
-    """Copy of Vec2D from turtle module, modified to work with integers"""
-
-    def __new__(cls, x: int, y: int):
+class Vec2D[T: float | int](tuple[T, T]):
+    def __new__(cls, x: T, y: T):
         return tuple.__new__(cls, (x, y))
 
-    def __add__(self, other: IntVec2D) -> IntVec2D:  # type: ignore
-        return IntVec2D(self[0] + other[0], self[1] + other[1])
+    def __add__(self, other: Vec2D[T]) -> Vec2D[T]:  # type: ignore
+        return Vec2D(self[0] + other[0], self[1] + other[1])  # type: ignore
 
     @overload  # type: ignore
-    def __mul__(self, other: IntVec2D) -> int:
+    def __mul__(self, other: Vec2D) -> T:
         pass
 
     @overload
-    def __mul__(self, other: int) -> IntVec2D:
+    def __mul__(self, other: T) -> Vec2D[T]:
         pass
 
-    def __mul__(self, other: IntVec2D | int):
-        if isinstance(other, IntVec2D):
+    def __mul__(self, other: Vec2D | T):  # type: ignore
+        if isinstance(other, Vec2D):
             return self[0] * other[0] + self[1] * other[1]
-        return IntVec2D(self[0] * other, self[1] * other)
+        return Vec2D(self[0] * other, self[1] * other)  # type: ignore
 
     def __rmul__(self, other):
-        if isinstance(other, int):
-            return IntVec2D(self[0] * other, self[1] * other)
+        if isinstance(other, float):
+            return Vec2D(self[0] * other, self[1] * other)
         return NotImplemented
 
-    def __sub__(self, other: IntVec2D) -> IntVec2D:
-        return IntVec2D(self[0] - other[0], self[1] - other[1])
+    def __sub__(self, other: Vec2D) -> Vec2D:
+        return Vec2D(self[0] - other[0], self[1] - other[1])
 
-    def __neg__(self) -> IntVec2D:
-        return IntVec2D(-self[0], -self[1])
+    def __neg__(self) -> Vec2D:
+        return Vec2D(-self[0], -self[1])
 
-    def __abs__(self) -> float:
-        return math.hypot(*self)
+    def rotate_90_ccw(self) -> Vec2D:
+        return Vec2D(-self[1], self[0])
 
-    def rotate_90_ccw(self) -> IntVec2D:
-        return IntVec2D(-self[1], self[0])
-
-    def rotate_ccw(self, angle: int) -> IntVec2D:
+    def rotate_ccw(self, angle: int) -> Vec2D:
         """Angle is in units of pi/2 = 90 degrees"""
         match angle:
             case 0:
@@ -172,7 +166,7 @@ class IntVec2D(tuple[int, int]):
             case 1:
                 return self.rotate_90_ccw()
             case 2:
-                return IntVec2D(-self[0], -self[1])
+                return Vec2D(-self[0], -self[1])
             case 3:
                 return self.rotate_ccw(2).rotate_ccw(1)
             case other:
@@ -183,6 +177,13 @@ class IntVec2D(tuple[int, int]):
 
     def __repr__(self) -> str:
         return f"({self[0]}, {self[1]})"
+
+    def __floordiv__(self, other: int) -> Vec2D[int]:
+        return Vec2D[int](int(self[0]) // other, int(self[1]) // other)
+
+
+class IntVec2D(Vec2D[int]):
+    pass
 
 
 StateT = TypeVar("StateT", bound=collections.abc.Hashable)
