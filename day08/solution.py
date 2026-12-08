@@ -27,13 +27,17 @@ def char_at(seed: str, i: int) -> str:
     if i < len(seed):
         return seed[i]
 
-    # k = one-based index of operation; k_plus is minimal sufficient to create i elements
+    # k_plus is minimal sufficient one-based index of string expansion to create i elements
     k_plus = (-1 + math.sqrt(1 - 8 * (n - i))) / 2
+    # round fractional k_plus up, but also add one when it aligns exactly
     k = int(k_plus) + 1
-    len_at_k = n + (k) * (k + 1) // 2
-    sub_idx = len_at_k - i - 1
-    i_orig = k - 1 + sub_idx
-    return char_at(seed, i_orig)
+    # knowing k we know the length of the string
+    length = n + (k) * (k + 1) // 2
+    # then, the position of the letter in question in the last copied-and-inverted segment
+    segment_i = length - i - 1
+    # finallly, we know the position where it was copied from (converting k to 0-based for str indexing)
+    i_src = k - 1 + segment_i
+    return char_at(seed, i_src)
 
 
 def part_2(inp: str, debug: bool):
